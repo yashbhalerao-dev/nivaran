@@ -24,7 +24,7 @@ def env_list(name: str, default: str = "") -> list[str]:
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
 DEBUG = env_bool("DJANGO_DEBUG", not os.getenv("VERCEL"))  # on by default for local work, off by default on Vercel, so a forgotten setting cannot expose debug pages
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "*" if DEBUG else ".vercel.app,localhost,127.0.0.1")
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "https://*.vercel.app")
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "https://nivaran-pi-three.vercel.app/")
 
 if not DEBUG:
     if SECRET_KEY.startswith("dev-only"):
