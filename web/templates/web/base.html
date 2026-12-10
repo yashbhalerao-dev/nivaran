@@ -1,0 +1,72 @@
+{% load static nv %}<!doctype html>
+<html lang="{{ LANG }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Nivaran{% endblock %} | {{ SITE.name }}</title>
+  <meta name="description" content="{% t 'common.meta_description' %}">
+  <link rel="preload" href="{% static 'web/fonts/atkinson-hyperlegible-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'web/fonts/fraunces-latin-600-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'web/app.css' %}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#3B5D17">
+  <link rel="apple-touch-icon" href="{% static 'web/icons/icon-180.png' %}">
+  {% block head %}{% endblock %}
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%233b5d17'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f2a1b8' stroke='%2314240f' stroke-width='4'/%3E%3C/svg%3E">
+  <script nonce="{{ csp_nonce }}">window.NIVARAN = { iconsUrl: "{% static 'web/icons.svg' %}", lang: "{{ LANG }}", wide: {% if ME.wide %}true{% else %}false{% endif %}, i18nUrl: "{% url 'i18n_json' LANG %}?v={{ I18N_VER }}" };</script>
+</head>
+<body class="{% if ME.is_staff %}is-staff{% else %}is-citizen{% endif %}">
+  <a class="skip" href="#main">{% t 'common.skip' %}</a>
+  <header class="topbar {% if ME.is_staff %}topbar--staff{% endif %}">
+    <a class="brand" href="{% if ME.is_staff %}{% url 'officer_desk' %}{% else %}{% url 'home' %}{% endif %}" aria-label="Nivaran">
+      <span class="brand__mark" lang="mr">निवारण</span><span class="brand__latin">Nivaran</span>
+    </a>
+    {% if ME.is_staff %}
+    <nav class="nav" aria-label="{% t 'nav.main' %}">
+      <a href="{% url 'officer_desk' %}" {% if nav == 'desk' %}aria-current="page"{% endif %}>{% t 'nav.dashboard' %}</a>
+      <a href="{% url 'officer_map' %}" {% if nav == 'map' %}aria-current="page"{% endif %}>{% t 'nav.map' %}</a>
+      <a href="{% url 'insights' %}" {% if nav == 'insights' %}aria-current="page"{% endif %}>{% t 'nav.deadlines' %}</a>
+      {% if ME.wide %}<a href="{% url 'traces' %}" {% if nav == 'ai' %}aria-current="page"{% endif %}>{% t 'nav.ai_activity' %}</a>{% endif %}
+    </nav>
+    <div class="account">
+      <span class="who" title="{{ ME.name }}"><b>{{ ME.name }}</b><small>{% if ME.wide %}{% t 'role.supervisor' %}{% else %}{% t 'role.officer' %}{% if ME.department %} · {{ ME.department }}{% endif %}{% endif %}</small></span>
+      <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="btn btn--small" type="submit">{% t 'nav.sign_out' %}</button></form>
+    </div>
+    {% else %}
+    <nav class="nav" aria-label="{% t 'nav.main' %}">
+      <a href="{% url 'home' %}" {% if nav == 'home' %}aria-current="page"{% endif %}>{% t 'nav.report' %}</a>
+      {% if ME.authenticated %}<a href="{% url 'my' %}" {% if nav == 'account' %}aria-current="page"{% endif %}>{% t 'nav.my_complaints' %}</a>{% endif %}
+      <a href="{% url 'faq' %}" {% if nav == 'faq' %}aria-current="page"{% endif %}>{% t 'nav.help' %}</a>
+    </nav>
+    <div class="account">
+      {% if ME.authenticated %}
+        <span class="who" title="{{ ME.name }}"><b>{{ ME.name }}</b></span>
+        <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="btn btn--small" type="submit">{% t 'nav.sign_out' %}</button></form>
+      {% else %}
+        <a href="{% url 'login' %}" {% if nav == 'account' %}aria-current="page"{% endif %}>{% t 'nav.sign_in' %}</a>
+        <a href="{% url 'signup' %}" class="btn btn--small btn--gold">{% t 'nav.sign_up' %}</a>
+      {% endif %}
+    </div>
+    {% endif %}
+    <form class="langs" method="post" action="{% url 'set_language' %}" aria-label="{% t 'nav.language' %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% for code, short, full in LANG_CHOICES %}<button type="submit" name="lang" value="{{ code }}" lang="{{ code }}" title="{{ full }}" aria-pressed="{% if code == LANG %}true{% else %}false{% endif %}">{{ short }}</button>{% endfor %}
+    </form>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+  <footer class="footer">
+    <div class="footer__inner">
+      <span>{% t 'common.footer' %}{% if SITE.demo %} {% t 'common.footer_demo' %}{% endif %}</span>
+      <span>
+        <a href="{% url 'about' %}">{% t 'nav.about' %}</a>
+        &nbsp; <a href="{% url 'transparency' %}">{% t 'nav.open_figures' %}</a>
+        &nbsp; <a href="{% url 'faq' %}">{% t 'nav.help' %}</a>
+        &nbsp; <a href="{% url 'contact' %}">{% t 'nav.contact' %}</a>
+        {% if SITE.github %}&nbsp; <a href="{{ SITE.github }}" rel="noopener">{% t 'common.source' %}</a>{% endif %}
+      </span>
+    </div>
+  </footer>
+  <script type="module" src="{% static 'web/js/pwa.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}{% load nv %}
+{% block title %}{% t 'auth.verify.title' %}{% endblock %}
+{% block content %}
+<div class="wrap wrap--narrow">
+  <h1 style="font-size:2.4rem">{% t 'auth.verify.title' %}</h1>
+  <p>{% t 'auth.verify.intro' %}</p>
+  {% if ok == 'verified_sms' %}<p class="note" role="status">{% t 'auth.verify.sms_done' %}</p>{% endif %}
+  {% if ok == 'verified_email' %}<p class="note" role="status">{% t 'auth.verify.email_done' %}</p>{% endif %}
+  {% if ok == 'sent_sms' or ok == 'sent_email' %}<p class="note" role="status">{% if mode.sms == 'demo' and ok == 'sent_sms' or mode.email == 'demo' and ok == 'sent_email' %}{% t 'auth.verify.sent_demo' %}{% else %}{% t 'auth.verify.sent_live' %}{% endif %}</p>{% endif %}
+
+  <section class="panel panel--grape formcard" aria-labelledby="v-sms">
+    <h2 id="v-sms">{% t 'auth.verify.sms.title' %}</h2>
+    {% if p.phone_verified %}
+      <p><span class="stamp stamp--CLOSED">{% t 'auth.verify.done' %}</span> {{ masked_phone }}</p>
+    {% else %}
+      <p>{% t 'auth.verify.code_sent' to=masked_phone %}</p>
+      {% if demo.sms and mode.sms == 'demo' %}<p class="panel panel--gold" role="status"><small>{% t 'auth.verify.demo' %}</small> <b style="font-size:1.4rem;letter-spacing:.2em">{{ demo.sms }}</b></p>{% endif %}
+      {% if problems.sms %}<p class="errors" role="alert" style="list-style:none;padding-left:.9rem">{{ problems.sms }}</p>{% endif %}
+      <form method="post" class="field">
+        {% csrf_token %}<input type="hidden" name="channel" value="sms"><input type="hidden" name="action" value="check">
+        <label for="code-sms">{% t 'auth.verify.code_label' %}</label>
+        <input class="input" id="code-sms" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        <div><button class="btn btn--grape" type="submit">{% t 'auth.verify.confirm' %}</button></div>
+      </form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="channel" value="sms"><input type="hidden" name="action" value="send"><button class="btn btn--small" type="submit">{% t 'auth.verify.resend' %}</button></form>
+    {% endif %}
+  </section>
+
+  <section class="panel formcard" aria-labelledby="v-email" style="margin-top:1.2rem">
+    <h2 id="v-email">{% t 'auth.verify.email.title' %}</h2>
+    {% if p.email_verified %}
+      <p><span class="stamp stamp--CLOSED">{% t 'auth.verify.done' %}</span> {{ masked_email }}</p>
+    {% else %}
+      <p>{% t 'auth.verify.code_sent' to=masked_email %}</p>
+      {% if demo.email and mode.email == 'demo' %}<p class="panel panel--gold" role="status"><small>{% t 'auth.verify.demo' %}</small> <b style="font-size:1.4rem;letter-spacing:.2em">{{ demo.email }}</b></p>{% endif %}
+      {% if problems.email %}<p class="errors" role="alert" style="list-style:none;padding-left:.9rem">{{ problems.email }}</p>{% endif %}
+      <form method="post" class="field">
+        {% csrf_token %}<input type="hidden" name="channel" value="email"><input type="hidden" name="action" value="check">
+        <label for="code-email">{% t 'auth.verify.code_label' %}</label>
+        <input class="input" id="code-email" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        <div><button class="btn" type="submit">{% t 'auth.verify.confirm' %}</button></div>
+      </form>
+      <form method="post">{% csrf_token %}<input type="hidden" name="channel" value="email"><input type="hidden" name="action" value="send"><button class="btn btn--small" type="submit">{% t 'auth.verify.resend' %}</button></form>
+    {% endif %}
+  </section>
+
+  <p style="margin-top:1.2rem">
+    {% if p.phone_verified %}<a class="btn btn--gold" href="{% url 'home' %}">{% t 'auth.verify.next' %}</a>{% endif %}
+    <a class="btn" href="{% url 'my' %}">{% t 'auth.verify.later' %}</a>
+  </p>
+</div>
+{% endblock %}

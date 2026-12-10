@@ -1,0 +1,7 @@
+line-length = 200
+target-version = "py311"
+extend-exclude = [".venv", "staticfiles", "node_modules", "*/migrations/*"]
+
+[lint]
+select = ["E9", "F", "B", "I", "UP", "S102", "S307", "S608"]
+ignore = ["B008", "UP017", "UP035", "UP037", "B904", "I001", "UP007", "UP006", "UP045"]

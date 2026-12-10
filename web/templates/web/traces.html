@@ -1,0 +1,17 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{% t 'ai.title' %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1 style="font-size:2.2rem">{% t 'ai.title' %}</h1>
+  <p>{% t 'ai.intro' %}</p>
+  <div class="tablewrap">
+    <table class="grid">
+      <thead><tr><th>{% t 'ai.col.when' %}</th><th>{% t 'ai.col.run' %}</th><th>{% t 'ai.col.complaint' %}</th><th>{% t 'ai.col.result' %}</th><th>{% t 'ai.col.time' %}</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="hint" id="count" style="margin-top:.6rem"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/traces.js' %}"></script>{% endblock %}

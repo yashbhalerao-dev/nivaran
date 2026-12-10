@@ -1,0 +1,17 @@
+{% extends "web/base.html" %}{% load nv %}
+{% block title %}{% t 'auth.staff.title' %}{% endblock %}
+{% block content %}
+<div class="wrap wrap--narrow">
+  <h1 style="font-size:2.4rem">{% t 'auth.staff.title' %}</h1>
+  <p>{% t 'auth.staff.intro' %}</p>
+  <form method="post" class="panel panel--grape formcard">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if error %}<p class="errors" role="alert" style="list-style:none;padding-left:.9rem">{{ error }}</p>{% endif %}
+    <div class="field"><label for="email">{% t 'auth.staff.email' %}</label><input class="input" id="email" name="email" type="email" value="{{ ident }}" autocomplete="username" required {% if not ident %}autofocus{% endif %}></div>
+    <div class="field"><label for="password">{% t 'auth.password' %}</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required {% if ident %}autofocus{% endif %}></div>
+    <button class="btn btn--grape" type="submit">{% t 'auth.staff.submit' %}</button>
+  </form>
+  <p class="hint"><a href="{% url 'login' %}">{% t 'auth.staff.citizen' %}</a></p>
+</div>
+{% endblock %}

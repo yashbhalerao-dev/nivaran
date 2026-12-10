@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{% t 'ins.title' %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <p><a href="{% url 'officer_desk' %}">&larr; {% t 'case.back' %}</a></p>
+  <h1 style="font-size:2.2rem">{% t 'ins.title' %}</h1>
+  <p>{% t 'ins.intro' %}</p>
+  <div class="stats" id="totals"></div>
+  <div id="attention"></div>
+  <div class="panel"><h2>{% t 'ins.dept.title' %}</h2>
+    <div class="legend"><span><i style="background:var(--leaf)"></i>{% t 'ins.legend.ok' %}</span><span><i style="background:var(--amber)"></i>{% t 'ins.legend.risk' %}</span><span><i style="background:var(--chilli)"></i>{% t 'ins.legend.late' %}</span></div>
+    <div class="dept-bars" id="depts"></div></div>
+  <div class="split">
+    <div class="panel"><h2>{% t 'ins.slow.title' %}</h2><p class="hint">{% t 'ins.slow.help' %}</p><div class="bars" id="cats"></div></div>
+    <div class="panel"><h2>{% t 'ins.work.title' %}</h2><div id="workload"></div>
+      {% if ME.wide %}<p style="margin-top:1rem"><button class="btn btn--small" id="sweep" type="button">{% t 'ins.sweep' %}</button> <span class="hint" id="sweep-out" role="status"></span></p>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/insights.js' %}"></script>{% endblock %}

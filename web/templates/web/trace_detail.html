@@ -1,0 +1,10 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{% t 'ai.title' %}{% endblock %}
+{% block content %}
+<div class="wrap" id="app" data-trace="{{ trace_id }}">
+  <p><a href="{% url 'traces' %}">&larr; {% t 'ai.all' %}</a></p>
+  <p class="empty">{% t 'case.loading' %}</p>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/traces.js' %}"></script>{% endblock %}

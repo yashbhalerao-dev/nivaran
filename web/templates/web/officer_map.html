@@ -1,0 +1,29 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{% t 'nav.map' %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<div class="wrap">
+  <p><a href="{% url 'officer_desk' %}">&larr; {% t 'case.back' %}</a></p>
+  <h1 style="font-size:2.2rem">{% t 'map.title' %}</h1>
+  <p>{% t 'map.intro' %}</p>
+  <div class="filters">
+    <div class="field"><label for="f-cat">{% t 'map.kind' %}</label><select id="f-cat"><option value="">{% t 'map.all_kinds' %}</option></select></div>
+    <span class="hint" id="note" aria-live="polite"></span>
+  </div>
+  <div class="legend" aria-hidden="true">
+    <span><i style="background:var(--leaf)"></i>{% t 'map.legend.low' %}</span><span><i style="background:var(--amber)"></i>{% t 'map.legend.mid' %}</span><span><i style="background:var(--orange)"></i>{% t 'map.legend.high' %}</span><span><i style="background:var(--chilli)"></i>{% t 'map.legend.very' %}</span>
+  </div>
+  <div class="mapgrid">
+    <div id="map" class="map" aria-label="{% t 'map.aria' %}"></div>
+    <div class="tablewrap">
+      <table class="grid">
+        <caption class="sr-only">{% t 'map.caption' %}</caption>
+        <thead><tr><th>{% t 'map.col.taluka' %}</th><th>{% t 'map.col.open' %}</th><th>{% t 'map.col.urgent' %}</th><th>{% t 'map.col.overdue' %}</th><th>{% t 'map.col.heat' %}</th><th>{% t 'map.col.top' %}</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'web/vendor/leaflet/leaflet.js' %}" nonce="{{ csp_nonce }}"></script><script type="module" src="{% static 'web/js/map.js' %}"></script>{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{% t 'my.title' %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <h1 style="font-size:2.2rem;margin-bottom:.1em">{% t 'my.title' %}</h1>
+      <p style="margin:0">{% t 'my.hello' name=ME.name %}</p>
+    </div>
+    {% if ME.can_file %}<a class="btn btn--gold" href="{% url 'home' %}">{% include "web/_icon.html" with name="plus" %} {% t 'my.report' %}</a>{% endif %}
+  </div>
+
+  {% if not ME.can_file %}
+  <div class="panel panel--gold">
+    <h2>{% t 'my.verify.title' %}</h2>
+    <p>{% t 'my.verify.text' %}</p>
+    <a class="btn btn--gold" href="{% url 'verify' %}">{% t 'my.verify.cta' %}</a>
+  </div>
+  {% endif %}
+
+  <div class="stats" id="counts" aria-live="polite"></div>
+
+  <div class="tablewrap">
+    <table class="grid">
+      <thead><tr>
+        <th>{% t 'my.col.ref' %}</th><th>{% t 'my.col.complaint' %}</th><th>{% t 'my.col.status' %}</th><th>{% t 'my.col.due' %}</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="split" style="margin-top:1.6rem">
+    <div class="panel panel--grape">
+      <h2>{% t 'my.profile.title' %}</h2>
+      <p>{% t 'my.profile.note' %}</p>
+      <dl class="kv" id="profile"></dl>
+    </div>
+    <div class="panel" id="mydata">
+      <h2>{% t 'my.data.title' %}</h2>
+      <p>{% t 'my.data.text' %}</p>
+      <p><a class="btn btn--small" href="/api/me/export/" download>{% include "web/_icon.html" with name="download" %} {% t 'my.data.download' %}</a></p>
+      <details class="faq">
+        <summary>{% t 'my.delete.summary' %}</summary>
+        <form id="delete-form" novalidate>
+          <div class="field"><label for="del-pw">{% t 'my.delete.password' %}</label><input id="del-pw" type="password" autocomplete="current-password" required></div>
+          <label class="check"><input type="checkbox" id="del-ok"> {% t 'my.delete.ok' %}</label>
+          <p class="hint" id="del-msg" role="alert"></p>
+          <button class="btn btn--danger btn--small" type="submit">{% include "web/_icon.html" with name="trash-2" %} {% t 'my.delete.button' %}</button>
+        </form>
+      </details>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/my.js' %}"></script>{% endblock %}

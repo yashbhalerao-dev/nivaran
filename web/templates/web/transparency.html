@@ -1,0 +1,19 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{% t 'open.title' %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <h1 style="font-size:2.4rem">{% t 'open.title' %}</h1>
+  <p>{% t 'open.intro' %}</p>
+  <div class="stats" id="totals" aria-live="polite"></div>
+  <div class="split">
+    <div class="panel"><h2>{% t 'open.dept.title' %}</h2><div class="legend"><span><i style="background:var(--grape)"></i>{% t 'open.legend.filed' %}</span><span><i style="background:var(--leaf)"></i>{% t 'open.legend.closed' %}</span></div><div id="depts" class="dept-bars"></div><p class="hint" id="other"></p></div>
+    <div class="panel"><h2>{% t 'open.cat.title' %}</h2><div id="cats" class="bars"></div></div>
+  </div>
+  <div class="panel panel--gold"><h2>{% t 'open.how' %}</h2>
+    <ul><li>{% t 'open.note1' %}</li><li>{% t 'open.note2' %}</li></ul>
+    <p class="hint" id="when"></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/transparency.js' %}"></script>{% endblock %}

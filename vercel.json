@@ -1,0 +1,23 @@
+{
+  "builds": [
+    {
+      "src": "config/wsgi.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "50mb"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "config/wsgi.py"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/sla/",
+      "schedule": "30 3 * * *"
+    }
+  ]
+}

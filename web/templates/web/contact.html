@@ -1,0 +1,32 @@
+{% extends "web/base.html" %}
+{% load nv %}
+{% block title %}{% t 'nav.contact' %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="split">
+    <div>
+      <h1 style="font-size:2.4rem">{% t 'page.contact.title' %}</h1>
+      {% if sent %}
+        <div class="panel panel--leaf" role="status"><b>{% t 'page.contact.sent.t' %}</b> {% t 'page.contact.sent.d' %}</div>
+      {% else %}
+      <p>{% t 'page.contact.intro' %}</p>
+      <form method="post" class="panel panel--grape formcard">
+        {% csrf_token %}
+        {% if error %}<p class="errors" role="alert" style="list-style:none;padding-left:.9rem">{{ error }}</p>{% endif %}
+        <div class="field"><label for="name">{% t 'page.contact.name' %}</label><input class="input" id="name" name="name" value="{{ form.name }}" required></div>
+        <div class="field"><label for="email">{% t 'page.contact.email' %}</label><input class="input" id="email" name="email" type="email" value="{{ form.email }}" required></div>
+        <div class="field"><label for="subject">{% t 'page.contact.subject' %}</label><input class="input" id="subject" name="subject" value="{{ form.subject }}"></div>
+        <div class="field"><label for="message">{% t 'page.contact.message' %}</label><textarea id="message" name="message" required>{{ form.message }}</textarea></div>
+        <div class="hp" aria-hidden="true"><label>{% t 'page.contact.hp' %} <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn--grape" type="submit">{% t 'page.contact.send' %}</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="panel panel--gold">
+      <h2>{% t 'page.contact.side.t' %}</h2>
+      <p>{% t 'page.contact.side.d' %}</p>
+      {% if SITE.github %}<p><a href="{{ SITE.github }}" rel="noopener">{% t 'common.source' %}</a></p>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

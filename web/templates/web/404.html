@@ -1,0 +1,10 @@
+{% extends "web/base.html" %}
+{% load nv %}
+{% block title %}{% t 'page.404.title' %}{% endblock %}
+{% block content %}
+<div class="wrap wrap--narrow">
+  <h1>{% t 'page.404.title' %}</h1>
+  <p>{% t 'page.404.text' %}</p>
+  <p>{% if ME.is_staff %}<a class="btn btn--gold" href="{% url 'officer_desk' %}">{% t 'nav.dashboard' %}</a>{% else %}<a class="btn btn--gold" href="{% url 'home' %}">{% t 'nav.report' %}</a>{% if ME.authenticated %} &nbsp; <a class="btn" href="{% url 'my' %}">{% t 'nav.my_complaints' %}</a>{% endif %}{% endif %}</p>
+</div>
+{% endblock %}

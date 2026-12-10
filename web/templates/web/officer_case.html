@@ -1,0 +1,10 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{{ ref }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <p><a href="{% url 'officer_desk' %}">&larr; {% t 'case.back' %}</a></p>
+  <div id="app" data-ref="{{ ref }}"><p class="empty">{% t 'case.loading' %}</p></div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/case.js' %}"></script>{% endblock %}

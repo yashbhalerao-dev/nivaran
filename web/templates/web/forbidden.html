@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}
+{% load nv %}
+{% block title %}{% if ME.is_staff %}{% t 'page.forbidden.wide.title' %}{% else %}{% t 'page.forbidden.title' %}{% endif %}{% endblock %}
+{% block content %}
+<div class="wrap wrap--narrow">
+  {% if ME.is_staff %}
+  <h1>{% t 'page.forbidden.wide.title' %}</h1>
+  <p>{% t 'page.forbidden.wide.text' %}</p>
+  <p><a class="btn btn--gold" href="{% url 'officer_desk' %}">{% t 'page.forbidden.back' %}</a></p>
+  {% else %}
+  <h1>{% t 'page.forbidden.title' %}</h1>
+  <p>{% t 'page.forbidden.text' %}</p>
+  <p><a class="btn btn--gold" href="{% url 'my' %}">{% t 'nav.my_complaints' %}</a></p>
+  {% endif %}
+</div>
+{% endblock %}

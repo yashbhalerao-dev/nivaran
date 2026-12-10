@@ -1,0 +1,10 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{{ ref }}{% endblock %}
+{% block content %}
+<div class="wrap wrap--narrow">
+  <p><a href="{% url 'my' %}">&larr; {% t 'track.back' %}</a></p>
+  <div id="app" data-ref="{{ ref }}"><p class="empty">{% t 'track.loading' %}</p></div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/track.js' %}"></script>{% endblock %}

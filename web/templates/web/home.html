@@ -1,0 +1,84 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{% t 'nav.report' %}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero__inner">
+    <div>
+      <h1>{% t 'home.headline' %}</h1>
+      <p class="hero__sub">{% t 'home.sub' %}</p>
+      {% if ME.can_file %}
+      <div class="chips" id="chips" aria-label="{% t 'chat.examples' %}">
+        <button type="button" class="chip">{% t 'chat.chip.1' %}</button>
+        <button type="button" class="chip">{% t 'chat.chip.2' %}</button>
+        <button type="button" class="chip">{% t 'chat.chip.3' %}</button>
+        <button type="button" class="chip">{% t 'chat.chip.4' %}</button>
+      </div>
+      {% endif %}
+      <p class="hero__note">{% t 'home.note' %}</p>
+    </div>
+
+    {% if ME.can_file %}
+    <section class="chat" aria-labelledby="chat-title">
+      <div class="chat__head">
+        {% include "web/_icon.html" with name="message-circle" %}
+        <span id="chat-title">{% t 'chat.title' %}</span>
+      </div>
+      <div class="chat__log" id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="sr-only" for="text">{% t 'chat.placeholder' %}</label>
+        <textarea id="text" rows="2" maxlength="3000" placeholder="{% t 'chat.placeholder' %}"></textarea>
+        <button type="button" class="btn mic" id="mic" aria-pressed="false" aria-label="{% t 'chat.mic' %}" hidden>
+          {% include "web/_icon.html" with name="mic" %}
+        </button>
+        <button type="submit" class="btn btn--grape" id="send">
+          {% include "web/_icon.html" with name="send" %}
+          <span>{% t 'chat.send' %}</span>
+        </button>
+        <p class="listening" id="listening" hidden></p>
+      </form>
+    </section>
+    {% elif ME.authenticated %}
+    <section class="chat chat--gate" aria-labelledby="gate-title">
+      <div class="chat__head">
+        {% include "web/_icon.html" with name="lock" %}
+        <span id="gate-title">{% t 'home.verify.title' %}</span>
+      </div>
+      <div class="gate">
+        <p>{% t 'home.verify.text' %}</p>
+        <a class="btn btn--gold" href="{% url 'verify' %}">{% t 'home.verify.cta' %}</a>
+      </div>
+    </section>
+    {% else %}
+    <section class="chat chat--gate" aria-labelledby="gate-title">
+      <div class="chat__head">
+        {% include "web/_icon.html" with name="message-circle" %}
+        <span id="gate-title">{% t 'home.out.title' %}</span>
+      </div>
+      <div class="gate">
+        <p>{% t 'home.out.text' %}</p>
+        <div class="slip__actions">
+          <a class="btn btn--gold" href="{% url 'signup' %}">{% t 'nav.sign_up' %}</a>
+          <a class="btn" href="{% url 'login' %}">{% t 'nav.sign_in' %}</a>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+  <ol class="steps">
+    <li><h2>{% t 'home.step.1.t' %}</h2><p>{% t 'home.step.1.d' %}</p></li>
+    <li><h2>{% t 'home.step.2.t' %}</h2><p>{% t 'home.step.2.d' %}</p></li>
+    <li><h2>{% t 'home.step.3.t' %}</h2><p>{% t 'home.step.3.d' %}</p></li>
+    <li><h2>{% t 'home.step.4.t' %}</h2><p>{% t 'home.step.4.d' %}</p></li>
+  </ol>
+</section>
+
+<section class="wrap">
+  <div class="panel panel--grape">
+    <h2>{% t 'home.trust.title' %}</h2>
+    <p>{% t 'home.trust.1' %}</p>
+    <p style="margin:0">{% t 'home.trust.2' %}</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}{% if ME.can_file %}<script type="module" src="{% static 'web/js/chat.js' %}"></script>{% endif %}{% endblock %}

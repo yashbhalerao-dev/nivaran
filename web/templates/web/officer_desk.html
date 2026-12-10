@@ -1,0 +1,43 @@
+{% extends "web/base.html" %}
+{% load static nv %}
+{% block title %}{% t 'desk.title' %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="pagehead">
+    <div>
+      <h1 style="font-size:2.2rem;margin-bottom:.1em">{% t 'desk.title' %}</h1>
+      <p style="margin:0" class="hint">{% if ME.wide %}{% t 'desk.scope.all' %}{% else %}{% t 'desk.scope.dept' name=ME.department %}{% endif %}</p>
+    </div>
+    <a class="btn btn--small" href="/api/export/grievances.csv" download>{% include "web/_icon.html" with name="download" %} {% t 'desk.export' %}</a>
+  </div>
+
+  <div class="stats" id="stats" aria-live="polite"></div>
+
+  <div class="tabs" id="queues" role="tablist" aria-label="{% t 'desk.queues' %}"></div>
+  <p class="hint" id="queue-hint" style="margin:.2rem 0 1rem"></p>
+
+  <form class="filters" id="filters">
+    <div class="field"><label for="f-q">{% t 'desk.f.search' %}</label><input class="input" id="f-q" name="q" placeholder="{% t 'desk.f.search_ph' %}"></div>
+    <div class="field"><label for="f-priority">{% t 'desk.f.priority' %}</label>
+      <select id="f-priority" name="priority"><option value="">{% t 'desk.f.any' %}</option><option value="CRITICAL">{% t 'level.CRITICAL' %}</option><option value="HIGH">{% t 'level.HIGH' %}</option><option value="MEDIUM">{% t 'level.MEDIUM' %}</option><option value="LOW">{% t 'level.LOW' %}</option></select></div>
+    {% if ME.wide %}<div class="field"><label for="f-dept">{% t 'desk.f.dept' %}</label><select id="f-dept" name="department"><option value="">{% t 'desk.f.any' %}</option></select></div>{% endif %}
+    <div class="field"><label for="f-sort">{% t 'desk.f.sort' %}</label>
+      <select id="f-sort" name="sort"><option value="priority">{% t 'desk.sort.priority' %}</option><option value="risk">{% t 'desk.sort.risk' %}</option><option value="">{% t 'desk.sort.new' %}</option><option value="oldest">{% t 'desk.sort.old' %}</option></select></div>
+    <label class="check"><input type="checkbox" name="sensitive" value="1"> {% t 'desk.f.sensitive' %}</label>
+    <label class="check"><input type="checkbox" name="unassigned" value="1"> {% t 'desk.f.unassigned' %}</label>
+    <label class="check"><input type="checkbox" name="at_risk" value="1"> {% t 'desk.f.at_risk' %}</label>
+  </form>
+
+  <div class="tablewrap">
+    <table class="grid grid--cards">
+      <thead><tr>
+        <th>{% t 'desk.col.ref' %}</th><th>{% t 'desk.col.complaint' %}</th><th>{% t 'desk.col.priority' %}</th><th>{% t 'desk.col.status' %}</th>
+        <th>{% t 'desk.col.confidence' %}</th><th>{% t 'desk.col.deadline' %}</th><th>{% t 'desk.col.owner' %}</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="hint" id="count" style="margin-top:.6rem"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'web/js/officer.js' %}"></script>{% endblock %}

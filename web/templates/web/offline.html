@@ -1,0 +1,10 @@
+{% extends "web/base.html" %}
+{% load nv %}
+{% block title %}{% t 'page.offline.title' %}{% endblock %}
+{% block content %}
+<div class="wrap wrap--narrow">
+  <h1 style="font-size:2.4rem">{% t 'page.offline.title' %}</h1>
+  <p>{% t 'page.offline.text' %}</p>
+  <p><a href="/">{% t 'page.offline.retry' %}</a></p>
+</div>
+{% endblock %}

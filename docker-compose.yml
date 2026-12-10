@@ -1,0 +1,39 @@
+# Nivaran with its own PostgreSQL. Start: docker compose up --build   then open http://localhost:8000
+# Put your settings in .env (copy .env.example). Nothing is required: without keys the app uses its offline rules engine.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nivaran
+      POSTGRES_USER: nivaran
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nivaran-local-only}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nivaran -d nivaran"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://nivaran:${POSTGRES_PASSWORD:-nivaran-local-only}@db:5432/nivaran
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env (any long random string)}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8000
+      NIVARAN_TRUST_PROXY: "false"
+      # Plain http on localhost; behind a real HTTPS domain remove this line (cookies are then HTTPS-only).
+      NIVARAN_HTTPS: "false"
+    ports:
+      - "8000:8000"
+
+volumes:
+  dbdata:

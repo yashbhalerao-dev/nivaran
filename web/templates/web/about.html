@@ -1,0 +1,37 @@
+{% extends "web/base.html" %}
+{% load nv %}
+{% block title %}{% t 'nav.about' %}{% endblock %}
+{% block content %}
+<div class="wrap prose">
+  <h1>{% t 'page.about.title' %}</h1>
+  <p>{% t 'page.about.p1' %}</p>
+  <p>{% t 'page.about.p2' %}</p>
+
+  <h2>{% t 'page.about.rules' %}</h2>
+  <table class="rules">
+    <thead><tr><th>{% t 'page.about.th.rule' %}</th><th>{% t 'page.about.th.means' %}</th></tr></thead>
+    <tbody>
+      <tr><td>{% t 'page.about.r1.t' %}</td><td>{% t 'page.about.r1.d' %}</td></tr>
+      <tr><td>{% t 'page.about.r2.t' %}</td><td>{% t 'page.about.r2.d' %}</td></tr>
+      <tr><td>{% t 'page.about.r3.t' %}</td><td>{% t 'page.about.r3.d' %}</td></tr>
+      <tr><td>{% t 'page.about.r4.t' %}</td><td>{% t 'page.about.r4.d' %}</td></tr>
+      <tr><td>{% t 'page.about.r5.t' %}</td><td>{% t 'page.about.r5.d' %}</td></tr>
+      <tr><td>{% t 'page.about.r6.t' %}</td><td>{% t 'page.about.r6.d' %}</td></tr>
+      <tr><td>{% t 'page.about.r7.t' %}</td><td>{% t 'page.about.r7.d' %}</td></tr>
+      <tr><td>{% t 'page.about.r8.t' %}</td><td>{% t 'page.about.r8.d' %}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>{% t 'page.about.flow' %}</h2>
+  <ol>
+    <li>{% t 'page.about.s1' %}</li>
+    <li>{% t 'page.about.s2' %}</li>
+    <li>{% t 'page.about.s3' %}</li>
+    <li>{% t 'page.about.s4' %}</li>
+    <li>{% t 'page.about.s5' %}</li>
+    <li>{% t 'page.about.s6' %}</li>
+  </ol>
+
+  {% if SITE.demo %}<p>{% t 'page.about.demo' %}</p>{% endif %}
+</div>
+{% endblock %}

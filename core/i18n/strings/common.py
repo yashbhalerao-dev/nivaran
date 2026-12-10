@@ -1,0 +1,50 @@
+"""Page chrome shared by every page: navigation, roles, footer."""
+S = {
+    "common.meta_description": (
+        "Nivaran takes complaints in Marathi, Hindi or English, sends them to the right department and keeps a person in charge of every sensitive case.",
+        "निवारण मराठी, हिंदी या अंग्रेज़ी में शिकायतें लेता है, उन्हें सही विभाग तक पहुँचाता है और हर संवेदनशील मामले की ज़िम्मेदारी किसी व्यक्ति को सौंपता है।",
+        "निवारण मराठी, हिंदी किंवा इंग्रजीत तक्रारी घेते, त्या योग्य विभागाकडे पाठवते आणि प्रत्येक संवेदनशील प्रकरणाची जबाबदारी एका व्यक्तीकडे ठेवते.",
+    ),
+    "common.tagline": (
+        "Report a local problem in Marathi, Hindi or English and follow it until it is fixed.",
+        "अपने इलाके की समस्या मराठी, हिंदी या अंग्रेज़ी में बताइए और उसके हल होने तक उसे देखते रहिए।",
+        "तुमच्या परिसरातील समस्या मराठी, हिंदी किंवा इंग्रजीत सांगा आणि ती सुटेपर्यंत तिचा मागोवा घ्या.",
+    ),
+    "common.skip": ("Skip to content", "मुख्य सामग्री पर जाएँ", "मुख्य मजकुराकडे जा"),
+    "common.footer": (
+        "Nivaran, citizen grievance redressal.", "निवारण, नागरिक शिकायत निवारण।", "निवारण, नागरिक तक्रार निवारण.",
+    ),
+    "common.footer_demo": (
+        "The data shown here is synthetic.", "यहाँ दिखाया गया डेटा काल्पनिक है।", "येथे दाखवलेला डेटा काल्पनिक आहे.",
+    ),
+    "common.source": ("Source code", "सोर्स कोड", "सोर्स कोड"),
+    "common.loading": ("Loading…", "लोड हो रहा है…", "लोड होत आहे…"),
+    "common.save": ("Save", "सहेजें", "जतन करा"),
+    "common.cancel": ("Cancel", "रद्द करें", "रद्द करा"),
+    "common.back": ("Back", "वापस", "मागे"),
+    "common.yes": ("Yes", "हाँ", "होय"),
+    "common.no": ("No", "नहीं", "नाही"),
+    "common.none": ("None", "कोई नहीं", "काहीही नाही"),
+    "common.dash": ("-", "-", "-"),
+
+    "nav.main": ("Main", "मुख्य मेनू", "मुख्य मेनू"),
+    "nav.language": ("Language", "भाषा", "भाषा"),
+    "nav.report": ("Report a problem", "समस्या बताएँ", "समस्या सांगा"),
+    "nav.my_complaints": ("My complaints", "मेरी शिकायतें", "माझ्या तक्रारी"),
+    "nav.help": ("Help", "सहायता", "मदत"),
+    "nav.about": ("About", "परिचय", "माहिती"),
+    "nav.contact": ("Contact", "संपर्क", "संपर्क"),
+    "nav.open_figures": ("Open figures", "खुले आँकड़े", "खुली आकडेवारी"),
+    "nav.sign_in": ("Sign in", "साइन इन", "साइन इन"),
+    "nav.sign_up": ("Create account", "खाता बनाएँ", "खाते तयार करा"),
+    "nav.sign_out": ("Sign out", "साइन आउट", "साइन आउट"),
+    "nav.dashboard": ("Dashboard", "डैशबोर्ड", "डॅशबोर्ड"),
+    "nav.map": ("Hotspot map", "हॉटस्पॉट नक्शा", "हॉटस्पॉट नकाशा"),
+    "nav.deadlines": ("Deadlines", "समय-सीमाएँ", "मुदती"),
+    "nav.ai_activity": ("AI activity", "AI गतिविधि", "AI क्रियाकलाप"),
+
+    "role.citizen": ("Citizen", "नागरिक", "नागरिक"),
+    "role.officer": ("Officer", "अधिकारी", "अधिकारी"),
+    "role.supervisor": ("Supervisor", "पर्यवेक्षक", "पर्यवेक्षक"),
+    "role.admin": ("Administrator", "प्रशासक", "प्रशासक"),
+}

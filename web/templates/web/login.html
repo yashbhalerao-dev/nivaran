@@ -1,0 +1,28 @@
+{% extends "web/base.html" %}{% load nv %}
+{% block title %}{% t 'auth.login.title' %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="split">
+    <div>
+      <h1 style="font-size:2.4rem">{% t 'auth.login.title' %}</h1>
+      <p>{% t 'auth.login.intro' %}</p>
+      <form method="post" class="panel panel--grape formcard">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if error %}<p class="errors" role="alert" style="list-style:none;padding-left:.9rem">{{ error }}</p>{% endif %}
+        <div class="field"><label for="email">{% t 'auth.login.id' %}</label><input class="input" id="email" name="email" value="{{ ident }}" autocomplete="username" required {% if not ident %}autofocus{% endif %}></div>
+        <div class="field"><label for="password">{% t 'auth.password' %}</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required {% if ident %}autofocus{% endif %}></div>
+        <button class="btn btn--grape" type="submit">{% t 'auth.login.submit' %}</button>
+      </form>
+      <p>{% t 'auth.login.new' %} <a href="{% url 'signup' %}">{% t 'auth.login.create' %}</a></p>
+      <p class="hint"><a href="{% url 'officer_login' %}">{% t 'auth.login.staff' %}</a></p>
+    </div>
+    <div class="panel panel--gold">
+      <h2>{% t 'auth.why.title' %}</h2>
+      <p>{% t 'auth.why.1' %}</p>
+      <p>{% t 'auth.why.2' %}</p>
+      <p>{% t 'auth.why.3' %}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

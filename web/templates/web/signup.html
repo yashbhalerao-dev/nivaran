@@ -1,0 +1,31 @@
+{% extends "web/base.html" %}{% load nv %}
+{% block title %}{% t 'auth.signup.title' %}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="split">
+    <div>
+      <h1 style="font-size:2.4rem">{% t 'auth.signup.title' %}</h1>
+      <form method="post" class="panel panel--grape formcard" novalidate>
+        {% csrf_token %}
+        {% if errors %}<ul class="errors" role="alert">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        <div class="field"><label for="name">{% t 'auth.signup.name' %}</label><input class="input" id="name" name="name" value="{{ form.name }}" autocomplete="name" required></div>
+        <div class="field"><label for="phone">{% t 'auth.signup.phone' %}</label><input class="input" id="phone" name="phone" type="tel" inputmode="numeric" value="{{ form.phone }}" autocomplete="tel-national" placeholder="98XXXXXXXX" required><span class="hint">{% t 'auth.signup.phone_hint' %}</span></div>
+        <div class="field"><label for="email">{% t 'auth.signup.email' %}</label><input class="input" id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required></div>
+        <div class="field"><label for="password">{% t 'auth.password' %}</label><input class="input" id="password" name="password" type="password" autocomplete="new-password" required><span class="hint">{% t 'auth.signup.password_hint' %}</span></div>
+        <div class="field"><label for="password2">{% t 'auth.signup.password2' %}</label><input class="input" id="password2" name="password2" type="password" autocomplete="new-password" required></div>
+        <div class="field"><label for="language">{% t 'auth.signup.language' %}</label>
+          <select id="language" name="language">{% for code, short, full in LANG_CHOICES %}<option value="{{ code }}" {% if form.language == code %}selected{% endif %}>{{ full }}</option>{% endfor %}</select></div>
+        <label class="check"><input type="checkbox" name="consent" value="1" required> {% t 'auth.signup.consent' %}</label>
+        <div style="margin-top:.8rem"><button class="btn btn--grape" type="submit">{% t 'auth.signup.submit' %}</button></div>
+      </form>
+      <p>{% t 'auth.signup.have' %} <a href="{% url 'login' %}">{% t 'auth.login.title' %}</a></p>
+    </div>
+    <div class="panel panel--gold">
+      <h2>{% t 'auth.signup.keep.title' %}</h2>
+      <p>{% t 'auth.signup.keep.1' %}</p>
+      <p>{% t 'auth.signup.keep.2' %}</p>
+      <p>{% t 'auth.signup.keep.3' %}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
