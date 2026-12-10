@@ -17,6 +17,14 @@ STAFF_ROLES = {Role.OFFICER, Role.SUPERVISOR, Role.ADMIN}
 WIDE_ROLES = {Role.SUPERVISOR, Role.ADMIN}  # see every department
 
 
+def is_demo_user(user) -> bool:
+    """Whether this reserved synthetic account is being used for a public demo session."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return False
+    username = user.get_username()
+    return username.startswith("demo.") and username.endswith("@nivaran.demo")
+
+
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
     role = models.CharField(max_length=12, choices=Role.choices, default=Role.CITIZEN)

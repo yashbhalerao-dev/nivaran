@@ -118,6 +118,20 @@ the first test of the image itself.
 
 ### Demo accounts and demonstration data
 
+To seed the homepage's one-click demo experience, run:
+
+```bash
+python manage.py seed_demo_data
+```
+
+This idempotently adds 15 synthetic citizens, 3 department officers, 2 supervisors and 40 synthetic grievances with linked
+categories, departments, assignees and status events. It does not delete existing records. New demo accounts have unusable
+passwords; the one-click flow starts Django sessions for fixed demo identities without exposing credentials. Demo sessions are
+read-only for citizens and are scoped to demo-seed grievances for staff.
+
+Set `NIVARAN_DEMO_LOGIN_ENABLED=true` in Vercel's Project Settings → Environment Variables to show the four homepage role cards.
+It is disabled by default; only enable it when the database contains the synthetic demo records.
+
 For a demonstration (never on a real system), create one account per role and a small set of clearly synthetic
 complaints that show every behaviour:
 
@@ -173,6 +187,7 @@ Everything is optional locally. `.env.example` lists every variable, and a test 
 | `NIVARAN_HTTPS` | Production cookies are HTTPS-only. `false` is only for trying the container on `http://localhost` (the compose file sets it); remove it on a real domain. |
 | `NIVARAN_TRUST_PROXY` | `true` when a trusted proxy sets `X-Forwarded-For`, so rate limits count the real visitor. |
 | `NIVARAN_DEMO_MODE` | `false` removes the "synthetic data" notes in a real deployment. |
+| `NIVARAN_DEMO_LOGIN_ENABLED` | `true` enables the homepage's CSRF-protected one-click demo login cards; default is `false`. Demo accounts remain scoped to synthetic grievances. |
 | `NIVARAN_OFFICER_KEY` | Optional service key for scripts and evaluators (`X-Officer-Key`); it also lets them file. `demo-officer` when `DJANGO_DEBUG=true`, off otherwise. |
 | `CRON_SECRET` | Secret for the scheduled deadline sweep. Empty means `/api/cron/sla/` refuses every call. |
 
@@ -195,6 +210,8 @@ through its CDN. The Vercel config only needs to define the scheduled endpoint.
    $env:DJANGO_DEBUG = "false"
    python manage.py migrate --noinput
    python manage.py load_seed_data --if-empty
+   # Optional: create synthetic demo accounts and sample grievances for homepage one-click logins.
+   python manage.py seed_demo_data
    ```
    Generate a secret with `python -c "import secrets; print(secrets.token_urlsafe(50))"`. If using Gemini, also set
    `$env:GEMINI_API_KEY` before seeding, then run `python manage.py embed_history` once. Clear temporary variables when finished:
@@ -219,6 +236,9 @@ through its CDN. The Vercel config only needs to define the scheduled endpoint.
    | `DJANGO_ALLOWED_HOSTS` | Vercel hostname(s), comma-separated; add the custom domain if used |
    | `DJANGO_CSRF_TRUSTED_ORIGINS` | Full origins including scheme, e.g. `https://your-app.vercel.app,https://your-domain.example` |
    | `CRON_SECRET` | Random secret for the configured deadline-sweep cron |
+
+   To show homepage demo login cards, set `NIVARAN_DEMO_LOGIN_ENABLED=true` only after running
+   `python manage.py seed_demo_data` against that Neon database. Leave it unset or set it to `false` to disable the cards.
 
    Recommended for real users: set `NIVARAN_DEMO_MODE=false`, `NIVARAN_PUBLIC_TRACE_TEXT=0`,
    `LANGFUSE_PUBLIC_TRACES=false`, `NIVARAN_TRUST_PROXY=true`, and `DB_CONN_MAX_AGE=0`. Leave `NIVARAN_HTTPS` unset

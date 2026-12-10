@@ -11,6 +11,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -99,6 +100,35 @@ def login_view(request):
 
 def staff_login_view(request):
     return _sign_in(request, staff=True)
+
+
+@require_POST
+def demo_login_view(request):
+    """Start a session for one of the seeded demo accounts; credentials are never sent to the browser."""
+    if not settings.NIVARAN.get("DEMO_LOGIN_ENABLED"):
+        raise Http404
+
+    demo_accounts = {
+        "citizen": ("demo.citizen.01@nivaran.demo", Role.CITIZEN, None),
+        "water": ("demo.officer.water@nivaran.demo", Role.OFFICER, "Water Supply"),
+        "works": ("demo.officer.works@nivaran.demo", Role.OFFICER, "Public Works"),
+        "supervisor": ("demo.supervisor.01@nivaran.demo", Role.SUPERVISOR, None),
+    }
+    account = demo_accounts.get(request.POST.get("account", ""))
+    if account is None:
+        raise Http404
+
+    username, expected_role, department_hint = account
+    user = User.objects.filter(username=username, is_active=True, is_staff=False, is_superuser=False).select_related(
+        "profile", "profile__department",
+    ).first()
+    if not user or user.profile.role != expected_role:
+        raise Http404
+    if department_hint and (not user.profile.department or department_hint.lower() not in user.profile.department.name.lower()):
+        raise Http404
+
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    return redirect("my" if expected_role == Role.CITIZEN else "officer_desk")
 
 
 def signup_view(request):

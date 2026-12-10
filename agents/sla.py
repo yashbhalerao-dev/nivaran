@@ -72,8 +72,10 @@ class Curve:
         return None
 
 
-def _curves() -> dict[str, Curve]:
-    key = (HistoricalCase.objects.count(), Grievance.objects.filter(status=Status.CLOSED, resolved_at__isnull=False).count())
+def _curves(grievances=None) -> dict[str, Curve]:
+    grievance_qs = grievances if grievances is not None else Grievance.objects.all()
+    key = (grievances is not None, HistoricalCase.objects.count(),
+           grievance_qs.filter(status=Status.CLOSED, resolved_at__isnull=False).count())
     if _cache["key"] == key:
         return _cache["curves"]
     rows = list(HistoricalCase.objects.values("category_id", "submission_date", "resolution_date"))
@@ -86,14 +88,15 @@ def _curves() -> dict[str, Curve]:
             obs[r["category_id"]].append(((end - r["submission_date"]).days, False))
     # Only cases a citizen or officer really closed count as resolutions. The AI's own "administrative step"
     # (RESOLVED_PENDING) takes seconds and says nothing about how long the real problem takes to fix.
-    for cid, created, done in Grievance.objects.filter(status=Status.CLOSED, resolved_at__isnull=False, category__isnull=False).values_list("category_id", "created_at", "resolved_at"):
+    for cid, created, done in grievance_qs.filter(status=Status.CLOSED, resolved_at__isnull=False, category__isnull=False).values_list("category_id", "created_at", "resolved_at"):
         obs[cid].append(((done - created).total_seconds() / 86400, True))
     _cache.update(key=key, curves={cid: Curve(o) for cid, o in obs.items()})
     return _cache["curves"]
 
 
-def backlog_map() -> dict[str, int]:
-    return dict(Grievance.objects.filter(status__in=OPEN_STATUSES).values_list("department_id").annotate(n=Count("id")))
+def backlog_map(grievances=None) -> dict[str, int]:
+    qs = grievances if grievances is not None else Grievance.objects.all()
+    return dict(qs.filter(status__in=OPEN_STATUSES).values_list("department_id").annotate(n=Count("id")))
 
 
 def _backlog_factor(department_id: str | None, open_by_dept: dict[str, int]) -> float:
@@ -104,7 +107,7 @@ def _backlog_factor(department_id: str | None, open_by_dept: dict[str, int]) -> 
     return max(0.8, min(1.3, 1 + 0.1 * (mine - avg) / max(avg, 1)))
 
 
-def assess(g: Grievance, now=None, backlog: dict[str, int] | None = None) -> dict:
+def assess(g: Grievance, now=None, backlog: dict[str, int] | None = None, grievances=None) -> dict:
     """Breach risk for one open grievance. Pure read: nothing is saved."""
     now = now or timezone.now()
     category = g.category
@@ -112,14 +115,15 @@ def assess(g: Grievance, now=None, backlog: dict[str, int] | None = None) -> dic
         return {"risk": None, "note": "No category or deadline yet.", "breached": False, "hours_left": None, "expected_days_left": None}
     elapsed = (now - g.created_at).total_seconds() / 86400
     sla = (g.due_at - g.created_at).total_seconds() / 86400
-    curve = _curves().get(category.category_id)
+    curves = _curves(grievances) if grievances is not None else _curves()
+    curve = curves.get(category.category_id)
     hours_left = (g.due_at - now).total_seconds() / 3600
     if hours_left <= 0:
         return {"risk": 1.0, "note": "Deadline has passed.", "breached": True, "hours_left": hours_left, "expected_days_left": None}
     if curve is None or curve.n < 5:
         return {"risk": None, "note": "Not enough history for this category.", "breached": False, "hours_left": hours_left, "expected_days_left": None}
     p = curve.breach_probability(elapsed, sla)
-    f = _backlog_factor(g.department_id, backlog if backlog is not None else backlog_map())
+    f = _backlog_factor(g.department_id, backlog if backlog is not None else backlog_map(grievances))
     odds = (p / (1 - p) if p < 0.999 else 999.0) * f
     risk = round(odds / (1 + odds), 3)
     med = curve.median_remaining(elapsed)
@@ -143,15 +147,16 @@ def _raise_priority(g: Grievance) -> str | None:
     return None
 
 
-def run_checks(now=None) -> dict:
+def run_checks(now=None, grievances=None) -> dict:
     """Idempotent sweep: refresh risk on every open case, alert before breach, escalate after breach."""
     now = now or timezone.now()
     out = {"checked": 0, "alerts": 0, "escalations": 0}
     coord = coordination_department()
-    backlog = backlog_map()
-    for g in Grievance.objects.filter(status__in=OPEN_STATUSES).select_related("category", "department", "group"):
+    grievance_qs = grievances if grievances is not None else Grievance.objects.all()
+    backlog = backlog_map(grievances)
+    for g in grievance_qs.filter(status__in=OPEN_STATUSES).select_related("category", "department", "group"):
         out["checked"] += 1
-        a = assess(g, now, backlog)
+        a = assess(g, now, backlog, grievances)
         g.sla_risk, g.sla_risk_note = a["risk"], a["note"][:300]
         changed = ["sla_risk", "sla_risk_note"]
         if a["breached"] and not g.escalated_at and coord:

@@ -20,7 +20,7 @@ from agents.models import TraceRecord
 from core import i18n
 from agents.tracing import langfuse_enabled, langfuse_trace_url
 from core.models import Category, Department, HistoricalCase
-from grievances.models import AuditLog, ChatSession, ContactMessage, Grievance, PolicyViolation, Status
+from grievances.models import AuditLog, ChatSession, ContactMessage, DEMO_CHANNEL, Grievance, PolicyViolation, Status
 
 from .permissions import Access, IsOfficer, IsSupervisor, filer_error, owns
 from .serializers import audit_row, grievance_detail, grievance_row, trace_detail, trace_row
@@ -283,7 +283,9 @@ class GrievanceDetail(Officer):
     def get(self, request, ref):
         _, g = _visible_or_404(request, ref)
         data = grievance_detail(g, lang_of(request))
-        data["sla"]["live"] = sla.assess(g) if g.status != Status.CLOSED else None
+        access = Access(request)
+        demo_cases = Grievance.objects.filter(channel=DEMO_CHANNEL) if access.demo else None
+        data["sla"]["live"] = sla.assess(g, grievances=demo_cases) if g.status != Status.CLOSED else None
         return Response(data)
 
 
@@ -414,6 +416,8 @@ class Audit(Officer):
     def get(self, request):
         access = Access(request)
         qs = AuditLog.objects.all()
+        if access.demo:
+            qs = qs.filter(target__in=Grievance.objects.filter(channel=DEMO_CHANNEL).values_list("reference_no", flat=True))
         target = request.query_params.get("target")
         if target:
             g = Grievance.objects.filter(reference_no=target.upper()).first()
@@ -438,9 +442,11 @@ class SlaInsights(Officer):
 
 class SlaRun(Officer):
     def post(self, request):
-        if not Access(request).wide:
+        access = Access(request)
+        if not access.wide:
             return Response({"error": "Only supervisors can run the deadline sweep."}, status=403)
-        return Response(sla.run_checks())
+        demo_cases = Grievance.objects.filter(channel=DEMO_CHANNEL) if access.demo else None
+        return Response(sla.run_checks(grievances=demo_cases))
 
 
 class SlaCron(Public):
@@ -508,6 +514,8 @@ class Contact(Public):
 class Traces(Supervisor):
     def get(self, request):
         qs = TraceRecord.objects.all()
+        if Access(request).demo:
+            qs = qs.filter(grievance_ref__in=Grievance.objects.filter(channel=DEMO_CHANNEL).values_list("reference_no", flat=True))
         if request.query_params.get("name"):
             qs = qs.filter(name=request.query_params["name"])
         return paginate(request, qs, trace_row)
@@ -515,7 +523,10 @@ class Traces(Supervisor):
 
 class TraceDetail(Supervisor):
     def get(self, request, trace_id):
-        t = get_object_or_404(TraceRecord.objects.prefetch_related("spans"), trace_id=trace_id)
+        qs = TraceRecord.objects.prefetch_related("spans")
+        if Access(request).demo:
+            qs = qs.filter(grievance_ref__in=Grievance.objects.filter(channel=DEMO_CHANNEL).values_list("reference_no", flat=True))
+        t = get_object_or_404(qs, trace_id=trace_id)
         data = trace_detail(t)
         data["langfuse_url"] = langfuse_trace_url(t.trace_id) if t.langfuse_exported else ""
         return Response(data)

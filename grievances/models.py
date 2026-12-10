@@ -23,6 +23,7 @@ class Status(models.TextChoices):
 
 
 OPEN_STATUSES = [Status.SUBMITTED, Status.UNDER_HUMAN_REVIEW, Status.ROUTED, Status.RESOLVED_PENDING]
+DEMO_CHANNEL = "demo_seed"
 
 
 class IncidentGroup(models.Model):

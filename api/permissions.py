@@ -3,7 +3,8 @@ import secrets
 from django.conf import settings
 from rest_framework.permissions import BasePermission
 
-from accounts.models import profile_of
+from accounts.models import is_demo_user, profile_of
+from grievances.models import DEMO_CHANNEL
 
 
 def officer_key_ok(supplied: str) -> bool:
@@ -23,6 +24,7 @@ class Access:
         user = request.user if getattr(request.user, "is_authenticated", False) else None
         self.user = user
         self.profile = profile_of(user) if user else None
+        self.demo = is_demo_user(user)
         self.via_key = officer_key_ok(request.headers.get("X-Officer-Key", ""))
 
     @classmethod
@@ -30,6 +32,7 @@ class Access:
         """Access for a signed-in user outside an API request (e.g. the photo view)."""
         self = cls.__new__(cls)
         self.user, self.profile, self.via_key = user, profile_of(user), False
+        self.demo = is_demo_user(user)
         return self
 
     @property
@@ -47,12 +50,16 @@ class Access:
         return "service-key" if self.via_key else "anonymous"
 
     def visible(self, qs):
+        if self.demo:
+            qs = qs.filter(channel=DEMO_CHANNEL)
         if self.wide:
             return qs
         dept = self.profile.department_id if self.profile else None
         return qs.filter(department_id=dept) if dept else qs.none()
 
     def can_see(self, g) -> bool:
+        if self.demo and g.channel != DEMO_CHANNEL:
+            return False
         return self.wide or bool(self.profile and self.profile.department_id and g.department_id == self.profile.department_id)
 
 
@@ -72,6 +79,8 @@ def filer_error(request):
     access = Access(request)
     if access.via_key:
         return None
+    if access.demo:
+        return "err.demo_read_only", 403
     if access.user:
         if access.profile and access.profile.is_staff_role:
             return "err.citizens_only", 403
@@ -87,9 +96,11 @@ def filer_error(request):
 
 def owns(request, g) -> bool:
     """A complaint filed from an account belongs to that citizen alone. One filed without an account (scripts, v1-v3 data) has no owner."""
+    user = request.user
+    if is_demo_user(user):
+        return g.channel == DEMO_CHANNEL and g.citizen_id == user.pk
     if not g.citizen_id:
         return True
-    user = request.user
     return bool(getattr(user, "is_authenticated", False) and user.pk == g.citizen_id)
 
 

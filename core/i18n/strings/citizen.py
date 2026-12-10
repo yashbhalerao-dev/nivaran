@@ -22,6 +22,37 @@ S = {
         "अपने मोबाइल नंबर से मुफ़्त खाता बनाइए। फिर आप समस्या बता सकते हैं, उसे ट्रैक कर सकते हैं और जानकारी पा सकते हैं।",
         "तुमच्या मोबाइल क्रमांकाने मोफत खाते तयार करा. मग तुम्ही समस्या सांगू शकता, तिचा मागोवा घेऊ शकता आणि माहिती मिळवू शकता.",
     ),
+    "demo.eyebrow": ("A guided tour", "एक आसान परिचय", "एक मार्गदर्शित ओळख"),
+    "demo.title": ("Explore the Live Demo", "लाइव डेमो देखें", "थेट डेमो पाहा"),
+    "demo.subtitle": (
+        "Step into a synthetic Nivaran account and explore real dashboards with sample grievances.",
+        "काल्पनिक निवारण खाते खोलकर नमूना शिकायतों वाले डैशबोर्ड देखें।",
+        "काल्पनिक निवारण खाते वापरून नमुना तक्रारींसह डॅशबोर्ड पाहा.",
+    ),
+    "demo.citizen.description": (
+        "See a resident's complaint history and updates.",
+        "निवासी की शिकायतों और उनके अपडेट देखें।",
+        "नागरिकाच्या तक्रारी आणि त्यांचे अपडेट पाहा.",
+    ),
+    "demo.water.title": ("Water Supply Officer", "जल आपूर्ति अधिकारी", "पाणीपुरवठा अधिकारी"),
+    "demo.works.title": ("Public Works Officer", "लोक निर्माण अधिकारी", "सार्वजनिक बांधकाम अधिकारी"),
+    "demo.officer.description": (
+        "Review and manage department-assigned grievances.",
+        "विभाग को मिली शिकायतें देखें और संभालें।",
+        "विभागाला मिळालेल्या तक्रारी पाहा आणि हाताळा.",
+    ),
+    "demo.supervisor.description": (
+        "Explore the district-wide overview across departments.",
+        "सभी विभागों का ज़िला-स्तरीय अवलोकन देखें।",
+        "सर्व विभागांचा जिल्हास्तरीय आढावा पाहा.",
+    ),
+    "demo.login_as": ("Login as", "इस रूप में लॉग इन करें", "या भूमिकेत लॉग इन करा"),
+    "demo.readonly.title": ("Demo citizen account (read only)", "डेमो नागरिक खाता (केवल देखने के लिए)", "डेमो नागरिक खाते (फक्त पाहण्यासाठी)"),
+    "demo.readonly.text": (
+        "This public demo account can explore sample complaints but cannot file or change real complaints.",
+        "यह सार्वजनिक डेमो खाता नमूना शिकायतें देख सकता है, लेकिन वास्तविक शिकायतें दर्ज या बदल नहीं सकता।",
+        "हे सार्वजनिक डेमो खाते नमुना तक्रारी पाहू शकते, पण वास्तविक तक्रारी नोंदवू किंवा बदलू शकत नाही.",
+    ),
     "home.verify.title": ("Confirm your mobile number", "अपना मोबाइल नंबर पक्का करें", "तुमचा मोबाइल क्रमांक निश्चित करा"),
     "home.verify.text": (
         "Please confirm your mobile number before you report a problem. It takes about a minute.",

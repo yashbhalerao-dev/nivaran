@@ -14,10 +14,10 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 from accounts.access import citizen_required, public_only, staff_required
-from accounts.models import profile_of
+from accounts.models import is_demo_user, profile_of
 from agents.chat import REF_RE
 from agents import media
-from grievances.models import Attachment, ContactMessage, Grievance
+from grievances.models import DEMO_CHANNEL, Attachment, ContactMessage, Grievance
 
 from core import i18n
 
@@ -196,6 +196,8 @@ def photo(request, token):
         mine = user.pk == g.citizen_id
         if not mine and not (Access.for_user(user).can_see(g)):
             raise Http404("Photo not found")
+    elif is_demo_user(request.user) and g.channel != DEMO_CHANNEL:
+        raise Http404("Photo not found")
     if att.remote_url:
         return redirect(att.remote_url)
     data = media.read_bytes(att)

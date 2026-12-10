@@ -158,6 +158,8 @@ NIVARAN = {
     "PROJECT_NAME": os.getenv("NIVARAN_PROJECT_NAME", "Nivaran"),
     # Shows a "demo data" notice in the footer. Turn off once real data is loaded.
     "DEMO_MODE": env_bool("NIVARAN_DEMO_MODE", True),
+    # One-click public demo sessions are opt-in and use only reserved synthetic accounts.
+    "DEMO_LOGIN_ENABLED": env_bool("NIVARAN_DEMO_LOGIN_ENABLED", False),
     # Policy gate: below this combined confidence a case always goes to a human.
     "CONFIDENCE_THRESHOLD": float(os.getenv("NIVARAN_CONFIDENCE_THRESHOLD", "0.70")),
     "RAG_TOP_K": int(os.getenv("NIVARAN_RAG_TOP_K", "5")),

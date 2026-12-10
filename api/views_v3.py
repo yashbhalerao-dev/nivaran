@@ -16,6 +16,7 @@ from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
+from accounts.models import is_demo_user
 from agents import actions, chat, photos, privacy, provenance, speech
 from core import geo, i18n
 from core.models import Category, Department
@@ -304,6 +305,8 @@ class MeDelete(_Account):
         user = self._user(request)
         if user is None:
             return Response({"error": "Sign in first."}, status=401)
+        if is_demo_user(user):
+            return Response({"error": "Public demo accounts are read-only and cannot be deleted."}, status=403)
         p = getattr(user, "profile", None)
         if user.is_superuser or (p and p.is_staff_role):
             return Response({"error": "Staff accounts are removed by an administrator so that the audit trail stays complete."}, status=403)

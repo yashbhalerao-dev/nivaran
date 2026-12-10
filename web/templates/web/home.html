@@ -7,7 +7,7 @@
     <div>
       <h1>{% t 'home.headline' %}</h1>
       <p class="hero__sub">{% t 'home.sub' %}</p>
-      {% if ME.can_file %}
+      {% if ME.can_file and not ME.demo %}
       <div class="chips" id="chips" aria-label="{% t 'chat.examples' %}">
         <button type="button" class="chip">{% t 'chat.chip.1' %}</button>
         <button type="button" class="chip">{% t 'chat.chip.2' %}</button>
@@ -18,7 +18,7 @@
       <p class="hero__note">{% t 'home.note' %}</p>
     </div>
 
-    {% if ME.can_file %}
+    {% if ME.can_file and not ME.demo %}
     <section class="chat" aria-labelledby="chat-title">
       <div class="chat__head">
         {% include "web/_icon.html" with name="message-circle" %}
@@ -37,6 +37,16 @@
         </button>
         <p class="listening" id="listening" hidden></p>
       </form>
+    </section>
+    {% elif ME.demo %}
+    <section class="chat chat--gate" aria-labelledby="gate-title">
+      <div class="chat__head">
+        {% include "web/_icon.html" with name="lock" %}
+        <span id="gate-title">{% t 'demo.readonly.title' %}</span>
+      </div>
+      <div class="gate">
+        <p>{% t 'demo.readonly.text' %}</p>
+      </div>
     </section>
     {% elif ME.authenticated %}
     <section class="chat chat--gate" aria-labelledby="gate-title">
@@ -72,6 +82,54 @@
     <li><h2>{% t 'home.step.4.t' %}</h2><p>{% t 'home.step.4.d' %}</p></li>
   </ol>
 </section>
+
+{% if SITE.demo_login_enabled and not ME.authenticated %}
+<section class="wrap demo" aria-labelledby="demo-title">
+  <div class="demo__intro">
+    <p class="demo__eyebrow">{% t 'demo.eyebrow' %}</p>
+    <h2 id="demo-title">{% t 'demo.title' %}</h2>
+    <p>{% t 'demo.subtitle' %}</p>
+  </div>
+  <div class="demo__grid">
+    <article class="demo-card demo-card--citizen">
+      <span class="demo-card__number" aria-hidden="true">01</span>
+      <h3>{% t 'role.citizen' %}</h3>
+      <p>{% t 'demo.citizen.description' %}</p>
+      <form method="post" action="{% url 'demo_login' %}">
+        {% csrf_token %}<input type="hidden" name="account" value="citizen">
+        <button class="btn btn--grape" type="submit">{% t 'demo.login_as' %}</button>
+      </form>
+    </article>
+    <article class="demo-card demo-card--water">
+      <span class="demo-card__number" aria-hidden="true">02</span>
+      <h3>{% t 'demo.water.title' %}</h3>
+      <p>{% t 'demo.officer.description' %}</p>
+      <form method="post" action="{% url 'demo_login' %}">
+        {% csrf_token %}<input type="hidden" name="account" value="water">
+        <button class="btn btn--grape" type="submit">{% t 'demo.login_as' %}</button>
+      </form>
+    </article>
+    <article class="demo-card demo-card--works">
+      <span class="demo-card__number" aria-hidden="true">03</span>
+      <h3>{% t 'demo.works.title' %}</h3>
+      <p>{% t 'demo.officer.description' %}</p>
+      <form method="post" action="{% url 'demo_login' %}">
+        {% csrf_token %}<input type="hidden" name="account" value="works">
+        <button class="btn btn--grape" type="submit">{% t 'demo.login_as' %}</button>
+      </form>
+    </article>
+    <article class="demo-card demo-card--supervisor">
+      <span class="demo-card__number" aria-hidden="true">04</span>
+      <h3>{% t 'role.supervisor' %}</h3>
+      <p>{% t 'demo.supervisor.description' %}</p>
+      <form method="post" action="{% url 'demo_login' %}">
+        {% csrf_token %}<input type="hidden" name="account" value="supervisor">
+        <button class="btn btn--grape" type="submit">{% t 'demo.login_as' %}</button>
+      </form>
+    </article>
+  </div>
+</section>
+{% endif %}
 
 <section class="wrap">
   <div class="panel panel--grape">
