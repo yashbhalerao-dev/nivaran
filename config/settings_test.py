@@ -3,6 +3,8 @@ import os
 
 import dj_database_url
 
+os.environ["PYTHON_DOTENV_DISABLED"] = "1"
+
 from .settings import *  # noqa: F401,F403
 from .settings import NIVARAN, REST_FRAMEWORK
 

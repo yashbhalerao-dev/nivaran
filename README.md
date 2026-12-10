@@ -182,21 +182,74 @@ and the trace says so.
 
 ## Deploy: Vercel + Neon + Cloudinary
 
-1. **Neon**: create a project. Neon shows two connection strings: *pooled* (host contains `-pooler`) and *direct*. Apply the schema and the
-   reference data once from your own computer with the **direct** one:
-   ```bash
-   export DATABASE_URL="postgresql://...(direct)...neondb?sslmode=require"
-   python manage.py migrate && python manage.py load_seed_data
+This is a Django WSGI app. Vercel detects `manage.py` and `config/wsgi.py`; `requirements.txt` already includes the runtime
+dependencies. Vercel collects Django static files from `STATIC_ROOT` (and the configured static-file finders) and serves them
+through its CDN. The Vercel config only needs to define the scheduled endpoint.
+
+1. **Create Neon and initialize it once.** Use Neon’s **direct** connection URL for migrations and seeding; use the **pooled**
+   URL (hostname contains `-pooler`) for the running Vercel app. Keep `sslmode=require` in both URLs. From PowerShell in the
+   project root:
+   ```powershell
+   $env:DATABASE_URL = Read-Host "Neon direct connection URL"
+   $env:DJANGO_SECRET_KEY = Read-Host "A long random Django secret key"
+   $env:DJANGO_DEBUG = "false"
+   python manage.py migrate --noinput
+   python manage.py load_seed_data --if-empty
    ```
-   If you use Gemini, `export GEMINI_API_KEY=...` first so the history is embedded with the same model the app will use for searching.
-   The running app on Vercel then uses the **pooled** string as `DATABASE_URL`.
-2. **Vercel**: import the repository (framework: Other). `vercel.json` routes everything to `config/wsgi.py` and registers a daily
-   cron for `/api/cron/sla/` (the free plan allows one run a day; a supervisor can also press "Run deadline check now" on the insights page).
-   Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `CRON_SECRET`, `NIVARAN_DEMO_MODE`
-   and the optional keys above in the project settings, never in the repository. Static files are served by WhiteNoise; there is no build step.
-   Vercel limits a request body to about 4.5 MB, which is why photos are capped at 4 MB.
-3. **Cloudinary** (optional): set `CLOUDINARY_URL`. Otherwise photos are stored in the database.
-4. **Check it**: `python scripts/verify_live.py` tests every configured service with your own keys and says plainly what works (it never prints a key). Then open `/api/health/`.
+   Generate a secret with `python -c "import secrets; print(secrets.token_urlsafe(50))"`. If using Gemini, also set
+   `$env:GEMINI_API_KEY` before seeding, then run `python manage.py embed_history` once. Clear temporary variables when finished:
+   ```powershell
+   Remove-Item Env:DATABASE_URL, Env:DJANGO_SECRET_KEY, Env:DJANGO_DEBUG, Env:GEMINI_API_KEY -ErrorAction SilentlyContinue
+   ```
+   Run `python manage.py migrate --noinput` against the direct URL before deploying any future code change that adds or
+   alters migrations.
+2. **Import the GitHub repository in Vercel.** Use the repository root as the project root and let Vercel detect Django.
+   Leave the Build Command and Output Directory at their defaults; do not add a legacy `@vercel/python` builder or a catch-all
+   route. `.python-version` selects Python 3.12. Static collection is handled by Vercel.
+3. **Add environment variables in Vercel → Project → Settings → Environment Variables.** Add production values only to
+   Production. Use a separate Neon branch/database for Preview and Development rather than sharing production data.
+
+   Required for a persistent production deployment:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | Neon **pooled** URL, including `sslmode=require` |
+   | `DJANGO_SECRET_KEY` | Unique long random secret; generate as above |
+   | `DJANGO_DEBUG` | `false` |
+   | `DJANGO_ALLOWED_HOSTS` | Vercel hostname(s), comma-separated; add the custom domain if used |
+   | `DJANGO_CSRF_TRUSTED_ORIGINS` | Full origins including scheme, e.g. `https://your-app.vercel.app,https://your-domain.example` |
+   | `CRON_SECRET` | Random secret for the configured deadline-sweep cron |
+
+   Recommended for real users: set `NIVARAN_DEMO_MODE=false`, `NIVARAN_PUBLIC_TRACE_TEXT=0`,
+   `LANGFUSE_PUBLIC_TRACES=false`, `NIVARAN_TRUST_PROXY=true`, and `DB_CONN_MAX_AGE=0`. Leave `NIVARAN_HTTPS` unset
+   (or `true`) so production cookies and HSTS remain secure. Do not set `NIVARAN_ALLOW_ANONYMOUS` or a demo
+   `NIVARAN_OFFICER_KEY` in production.
+
+   Optional integrations: `GEMINI_API_KEY` (or `OPENAI_API_KEY` plus `LLM_PROVIDER=openai_compatible`); `CLOUDINARY_URL`
+   (recommended for photo storage, otherwise photo bytes are stored in Neon); SMTP variables (`EMAIL_HOST`,
+   `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `DEFAULT_FROM_EMAIL`) and/or Twilio
+   (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_SMS_FROM`, `TWILIO_WHATSAPP_FROM`) for real messages and OTPs;
+   Langfuse (`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, optionally `LANGFUSE_HOST`, `LANGFUSE_PROJECT_ID`) for traces;
+   `NIVARAN_WEBHOOK_URL` for work-order delivery. The remaining tuning options are documented in `.env.example`.
+   Keep all credentials in Vercel’s environment settings, never in Git.
+   Before accepting real signups, configure Twilio SMS or SMTP for OTP delivery. With demo mode off and no delivery
+   provider, the app correctly refuses to issue a code rather than exposing it on the page.
+4. **Deploy.** A GitHub import deploys on push. To deploy from the CLI instead, from the project root run:
+   ```powershell
+   npx vercel@latest login
+   npx vercel@latest link
+   npx vercel@latest deploy --prod
+   ```
+5. **Verify.** Open `/api/health/`, check the home page and static assets, complete a signup/OTP flow using a configured
+   messaging provider, and test a photo upload. `python scripts/verify_live.py --app-url https://your-app.vercel.app`
+   checks configured services without printing keys. Vercel Cron invokes `/api/cron/sla/` daily at 03:30 UTC (09:00 India
+   time) in production; the endpoint rejects requests unless the `CRON_SECRET` bearer token is valid. Vercel Cron jobs run
+   only on production deployments.
+
+Vercel Functions are stateless and their writable filesystem is temporary: do not use SQLite or local media storage in
+production. This project uses Neon for persistent data and stores photos in Cloudinary or PostgreSQL. Vercel request bodies
+are limited to about 4.5 MB, so the existing photo upload limit stays below that. Long-running worker processes are not
+supported; the SLA sweep runs as a short HTTP request.
 
 ## Pages
 

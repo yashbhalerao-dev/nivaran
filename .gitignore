@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 db.sqlite3
 .env
+.env.local
+.env.*.local
+.vercel/
 staticfiles/
 media/
 .pytest_cache/

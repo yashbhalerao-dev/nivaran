@@ -141,4 +141,4 @@ API responses, photos or pages that can contain personal data.
 | --- | --- |
 | Local | `python manage.py runserver` with SQLite |
 | Container | `docker compose up --build` (the app plus PostgreSQL; the entrypoint migrates and loads reference data once) |
-| Vercel + Neon + Cloudinary | `vercel.json` routes to `config/wsgi.py`; a daily cron calls `/api/cron/sla/`; WhiteNoise serves static files |
+| Vercel + Neon + Cloudinary | Vercel detects the Django WSGI app from `manage.py` and `config/wsgi.py`; a daily cron calls `/api/cron/sla/`; static files are collected and served through the Vercel CDN |

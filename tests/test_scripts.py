@@ -1,5 +1,6 @@
 """The helper scripts and the demonstration-data command."""
 import importlib.util
+import os
 from pathlib import Path
 
 import pytest
@@ -63,7 +64,7 @@ def test_verify_live_never_prints_a_key_even_when_every_call_fails(monkeypatch, 
 def test_the_demonstration_data_shows_every_behaviour(settings):
     from django.core.management import call_command
 
-    call_command("create_demo_cases", stdout=open("/dev/null", "w"))
+    call_command("create_demo_cases", stdout=open(os.devnull, "w"))
     assert Grievance.objects.count() >= 12
     assert Grievance.objects.filter(auto_resolved=True, status=Status.RESOLVED_PENDING).exists()  # a routine case handled end to end, pending the citizen
     sensitive = Grievance.objects.filter(sensitive=True)
